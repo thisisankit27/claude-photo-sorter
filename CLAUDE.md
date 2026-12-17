@@ -14,18 +14,30 @@ This repo sorts a camera roll into folders, finds duplicates, and shows it all o
 They pasted something like "set up https://github.com/thisisankit27/claude-photo-sorter". Do this without asking:
 
 1. **Download it.** If you're not already inside this repo: `git clone https://github.com/thisisankit27/claude-photo-sorter.git ~/claude-photo-sorter` (if that folder exists, `git -C ~/claude-photo-sorter pull` instead), then work from that folder.
-2. **Set up.** Run `./setup.sh`. If Python is missing, ask them to run `xcode-select --install` and wait. If ffmpeg is missing and `brew` exists, offer `brew install ffmpeg` (videos just get grey previews without it).
-3. **Open the dashboard.** Run `./start.sh` in the background (it keeps running and opens the browser at http://127.0.0.1:8765).
+2. **Set up.** Run `./setup.sh` (on Windows `setup.bat`, see **On Windows** below). If Python is missing, ask them to run `xcode-select --install` and wait. If ffmpeg is missing and `brew` exists, offer `brew install ffmpeg` (videos just get grey previews without it).
+3. **Open the dashboard.** Run `./start.sh` (Windows: `start.bat`) in the background (it keeps running and opens the browser at http://127.0.0.1:8765).
 4. **Tell them, in about three lines:**
    - The dashboard is open in their browser.
    - Click **Choose folder** and pick their photos (a Google Takeout or Apple Photos export, or any folder), then pick where the sorted copies go, then **Start sorting**.
-   - It runs by itself and shows progress. Folders can be changed under **Advanced**. To open it again later: double-click `Open Photo Sorter.command` in `~/claude-photo-sorter`, or ask you to "open my photo sorter".
+   - It runs by itself and shows progress. Folders can be changed under **Advanced**. To open it again later: double-click `Open Photo Sorter.command` (Windows: `Open Photo Sorter.bat`) in `~/claude-photo-sorter`, or ask you to "open my photo sorter".
 5. Stay available. If they ask questions, answer from what you see in `dashboard/data/` and the server's `/api/state`.
 
 If they don't have an export yet, explain:
 - **Google Photos:** takeout.google.com, select only Google Photos, download, unzip into one folder.
 - **iPhone / Apple Photos:** in Photos on the Mac, select all, File > Export > Export Unmodified Originals, into a new folder.
+- **iPhone on Windows:** plug it in and use Import in the Windows Photos app, or download from icloud.com/photos, into one folder.
 Never read `Photos Library.photoslibrary` directly.
+
+## On Windows
+
+Everything works the same, with these differences:
+
+- **Scripts:** `setup.bat`, `start.bat` and `Open Photo Sorter.bat` replace the `.sh` and `.command` files. From PowerShell run them as `.\setup.bat`; from Git Bash (Claude Code's shell on Windows) as `cmd //c setup.bat`. Don't run `setup.sh` there: Windows keeps Python in `.venv\Scripts\`, not `.venv/bin/`.
+- **Python missing:** ask them to run `winget install Python.Python.3.12` (or install from python.org with "Add python.exe to PATH" ticked), then open a new window. **ffmpeg missing:** offer `winget install Gyan.FFmpeg`.
+- **Python commands:** use `.venv\Scripts\python.exe -X utf8` wherever this file says `.venv/bin/python`. `-X utf8` is needed for emoji and non-English file names; `start.bat` sets it for the server itself.
+- **Choose folder** has no folder picker on Windows: the dashboard shows a box instead. Tell them to open the folder in File Explorer, click the address bar, copy, and paste it into the box. Don't use "Copy as path": it adds quotes.
+- The window `start.bat` opens must stay open while they use the dashboard. Closing it stops the photo sorter.
+- Port busy: `set PORT=8766` and then `start.bat` in the same Command Prompt window.
 
 ## What the dashboard does by itself
 
@@ -57,7 +69,7 @@ The open dashboard refreshes itself when these run.
 
 ## If something breaks
 
-- Port 8765 busy: `PORT=8766 ./start.sh`.
+- Port 8765 busy: `PORT=8766 ./start.sh` (Windows: see **On Windows**).
 - "claude command not found" during sorting: Claude Code isn't on PATH for the server. Restart with `./start.sh` from a terminal where `claude` works, or pick Jev under Advanced.
 - A batch failed: press Start sorting again. Finished batches are kept.
 - HEIC photos fail to open: `.venv/bin/pip install -U pillow-heif`.
